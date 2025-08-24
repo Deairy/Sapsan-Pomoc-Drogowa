@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sapsan Pomoc Drogowa - Holowanie Zielona Góra</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦅</text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <style>
+        :root {
+            --primary-color: #FFD700;
+            --secondary-color: #333;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: white;
+            padding-top: 80px;
+        }
+        
+        .bg-primary-custom {
+            background-color: var(--primary-color);
+            color: var(--dark-color);
+        }
+        
+        .text-primary-custom {
+            color: var(--primary-color);
+        }
+        
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: var(--dark-color);
+            font-weight: bold;
+        }
+        
+        .btn-primary-custom:hover {
+            background-color: #e6c300;
+            border-color: #e6c300;
+            color: var(--dark-color);
+        }
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1549399542-7e82138a0d6c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 120px 0;
+            color: white;
+            margin-top: -80px;
+        }
+        
+        .service-card {
+            transition: transform 0.3s;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            height: 100%;
+            border-top: 4px solid var(--primary-color);
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        
+        .center-title .section-title:after {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .bg-light-custom {
+            background-color: var(--light-color);
+        }
+        
+        .contact-info i {
+            width: 24px;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+        
+        footer {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .price-badge {
+            background-color: var(--primary-color);
+            color: var(--dark-color);
+            font-weight: bold;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .emergency-button {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .logo-text {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .gallery-img {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+            border-radius: 8px;
+            cursor: default;
+            pointer-events: none;
+        }
+        
+        .pricing-card {
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+            height: 100%;
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .contact-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .contact-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .contact-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .contact-button i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .social-icons {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .social-icons a {
+            display: inline-block;
+            margin: 0 10px;
+            font-size: 1.5rem;
+            color: white;
+            transition: color 0.3s;
+        }
+        
+        .social-icons a:hover {
+            color: var(--primary-color);
+        }
+        
+        .map-container {
+            margin-top: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            height: 400px;
+        }
+        
+        .hours-info {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .bottom-contact {
+            background-color: white;
+            padding: 30px 0;
+            text-align: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-phone {
+            display: flex;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            margin-left: 20px;
+        }
+        
+        .nav-phone i {
+            margin-right: 5px;
+            color: var(--primary-color);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 100px 0;
+            }
+            
+            .display-4 {
+                font-size: 2rem;
+            }
+            
+            .gallery-img {
+                height: 150px;
+            }
+            
+            .contact-buttons {
+                margin-top: 30px;
+            }
+            
+            .nav-phone {
+                margin: 10px 0;
+                justify-content: center;
+            }
+        }
+        #map-container {
+            height: 400px;
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .custom-marker {
+            background-color: var(--primary-color);
+            border: 3px solid #fff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .custom-marker::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid var(--primary-color);
+        }
+        .navbar-phone-right {
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+        }
+        
+        .phone-number {
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 5px 15px;
+            background-color: rgba(255, 215, 0, 0.2);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .phone-number:hover {
+            background-color: var(--primary-color);
+            color: var(--dark-color);
+        }
+        
+        .phone-number i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+        
+        .phone-number:hover i {
+            color: var(--dark-color);
+        }
+        
+        .nav-contact-phone {
+            display: flex;
+            align-items: center;
+            margin-left: 20px;
+        }
+        
+        .nav-contact-phone a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            padding: 5px 12px;
+            background-color: rgba(255, 215, 0, 0.2);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-contact-phone a:hover {
+            background-color: var(--primary-color);
+            color: var(--dark-color);
+        }
+        
+        .nav-contact-phone i {
+            margin-right: 5px;
+            color: var(--primary-color);
+        }
+        
+        .nav-contact-phone a:hover i {
+            color: var(--dark-color);
+        }
+        
+        .navbar-nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+        
+        @media (max-width: 991px) {
+            .nav-contact-phone {
+                margin: 10px 0;
+                justify-content: center;
+            }
+            
+            .navbar-nav-right {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+        
+        .gallery-item {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-2">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" href="#">
+                    <i class="bi bi-truck-flatbed me-2" style="font-size: 1.8rem; color: #FFD700;"></i>
+                    <span class="logo-text" style="color: #FFD700;">SAPSAN</span>
+                    <span class="ms-1 text-white">Pomoc Drogowa</span>
+                </a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <div class="navbar-nav-right ms-auto">
+                        <ul class="navbar-nav">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#">Główna</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#services">Usługi</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#pricing">Cennik</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#gallery">Galeria</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#about">O Nas</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#contact">Kontakt</a>
+                            </li>
+                        </ul>
+                        <div class="nav-contact-phone d-none d-lg-flex ms-3">
+                            <a href="tel:+48794784854">
+                                <i class="bi bi-telephone-fill"></i> +48 794 784 854
+                            </a>
+                        </div>
+                    </div>
+                    <div class="d-lg-none text-center my-3">
+                        <a href="tel:+48794784854" class="phone-number">
+                            <i class="bi bi-telephone-fill"></i> +48 794 784 854
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-section text-center">
+            <div class="container">
+                <h1 class="display-4 fw-bold mb-4">Profesjonalna pomoc drogowa w Zielonej Górze</h1>
+                <p class="lead mb-5">Jesteśmy nową, ale solidną firmą z nowoczesnym sprzętem i dużym zaangażowaniem. Transport do 1.5 ton!</p>
+                <div class="mb-4">
+                    <span class="price-badge fs-5">Holowanie od 200 zł na terenie miasta</span>
+                </div>
+                <a href="tel:+48794784854" class="btn emergency-button btn-primary-custom btn-lg px-4 py-3 fw-bold">
+                    <i class="bi bi-telephone-fill me-2"></i>+48 794 784 854
+                </a>
+            </div>
+        </section>
+
+        <section id="pricing" class="py-5">
+            <div class="container">
+                <div class="text-center mb-5 center-title">
+                    <h2 class="section-title d-inline-block">Cennik Usług</h2>
+                    <p class="text-muted mt-3">Atrakcyjne ceny i profesjonalna obsługa</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card pricing-card h-100">
+                            <div class="card-header py-3 bg-dark text-white text-center">
+                                <h4 class="my-0 fw-normal">Holowanie na terenie miasta</h4>
+                            </div>
+                            <div class="card-body text-center">
+                                <h3 class="card-title">200 zł</h3>
+                                <p class="card-text">Za holowanie w obrębie Zielonej Góry</p>
+                                <ul class="list-unstyled mb-4">
+                                    <li class="mb-2">Samochody do 1.5 ton</li>
+                                    <li class="mb-2">Całodobowo</li>
+                                    <li class="mb-2">Minimalna opłata</li>
+                                </ul>
+                                <a href="tel:+48794784854" class="w-100 btn btn-lg btn-primary-custom">Zamów usługę</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card pricing-card h-100">
+                            <div class="card-header py-3 bg-dark text-white text-center">
+                                <h4 class="my-0 fw-normal">Holowanie poza miastem</h4>
+                            </div>
+                            <div class="card-body text-center">
+                                <h3 class="card-title">od 3 zł/km</h3>
+                                <p class="card-text">Za holowanie poza miastem</p>
+                                <ul class="list-unstyled mb-4">
+                                    <li class="mb-2">Samochody do 1.5 ton</li>
+                                    <li class="mb-2">Całodobowo</li>
+                                    <li class="mb-2">Cena od dystansu</li>
+                                </ul>
+                                <a href="tel:+48794784854" class="w-100 btn btn-lg btn-primary-custom">Zamów usługę</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card pricing-card h-100">
+                            <div class="card-header py-3 bg-dark text-white text-center">
+                                <h4 class="my-0 fw-normal">Pomoc drogowa</h4>
+                            </div>
+                            <div class="card-body text-center">
+                                <h3 class="card-title">od 100 zł</h3>
+                                <p class="card-text">Podstawowa pomoc drogowa</p>
+                                <ul class="list-unstyled mb-4">
+                                    <li class="mb-2">Wymiana kół</li>
+                                    <li class="mb-2">Dostawa paliwa</li>
+                                    <li class="mb-2">Awaryjne otwieranie</li>
+                                </ul>
+                                <a href="tel:+48794784854" class="w-100 btn btn-lg btn-primary-custom">Zamów usługę</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="services" class="py-5 bg-light-custom">
+    <div class="container">
+        <div class="text-center mb-5 center-title">
+            <h2 class="section-title d-inline-block">Nasze Usługi</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card service-card h-100">                   
+                 </a>
+                    <div class="card-body">
+                        <h5 class="card-title">Holowanie pojazdów</h5>
+                        <p class="card-text">Profesjonalne holowanie samochodów osobowych, dostawczych и motocykli. Transport do 1.5 ton. Działamy na terenie całego województwa.</p>
+                        <a href="tel:+48794784854" class="btn btn-primary-custom mt-3">Zadzwoń teraz</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card service-card h-100">                    
+                </a>
+                    <div class="card-body">
+                        <h5 class="card-title">Pomoc drogowa</h5>
+                        <p class="card-text">Awaria na drodze? Zapewniamy pomoc w awariach mechanicznych i elektrycznych. Wymiana kół, dostarczanie paliwa.</p>
+                        <a href="tel:+48794784854" class="btn btn-primary-custom mt-3">Zadzwoń teraz</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card service-card h-100">
+                  </a>
+                    <div class="card-body">
+                        <h5 class="card-title">Transport specjalistyczny</h5>
+                        <p class="card-text">Transport motocykli, samochodów zabytkowych i uszkodzonych w wypadkach. Zapewniamy bezpieczny transport Twojego pojazdu do 1.5 ton.</p>
+                        <a href="tel:+48794784854" class="btn btn-primary-custom mt-3">Zadzwoń teraz</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <section id="gallery" class="py-5">
+            <div class="container">
+                <div class="text-center mb-5 center-title">
+                    <h2 class="section-title d-inline-block">Nasza Galeria</h2>
+                    <p class="text-muted mt-3">Zobacz nasz sprzęt i realizacje</p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-3 col-6 gallery-item">
+                        <img src="https://i.ibb.co/FLt2qKVc/Cyk-i-opelek-ju-na-warsztacie-i-czeka-na-napraw.jpg" alt="Cyk-i-opelek-ju-na-warsztacie-i-czeka-na-napraw" class="gallery-img">
+                    </div>
+                    <div class="col-md-3 col-6 gallery-item">
+                        <img src="https://i.ibb.co/fzNMKPGp/Pomoc-Drogowa-Sapsan-Awaria-Kolizja-Przebita-opona-Jeste-my-dost-pni-24-7-szybko-spra.jpg" alt="Pomoc-Drogowa-Sapsan-Awaria-Kolizja-Przebita-opona-Jeste-my-dost-pni-24-7-szybko-spra" class="gallery-img">
+                    </div>
+                    <div class="col-md-3 col-6 gallery-item">
+                        <img src="https://i.ibb.co/27HjZCX7/Dla-nas-niema-dni-wolnych-czy-z-ej-pogody-pomagamy-24-7-pomoc-drogowa-holowanie.jpg" alt="Dla-nas-niema-dni-wolnych-czy-z-ej-pogody-pomagamy-24-7-pomoc-drogowa-holowanie" class="gallery-img">
+                    </div>
+                    <div class="col-md-3 col-6 gallery-item">
+                        <img src="https://i.ibb.co/5Xdyd3CB/Pomoc-drogowa-794-784-854-Holowanie-z-miejsca-wypadku-Transport-aut-krajowy-Transport-ca-a-unia.jpg" alt="Pomoc-drogowa-794-784-854-Holowanie-z-miejsca-wypadku-Transport-aut-krajowy-Transport-ca-a-unia" class="gallery-img">
+                    </div>
+                    <div class="col-md-3 col-6 gallery-item">
+                        <img src="https://i.ibb.co/Kz6p9vzh/W-a-nie-za-takie-miejsc-wki-kocham-swoj-prac-lawetalove-laweciarz-pomocdrogowa-lubuskie.jpg" alt="W-a-nie-za-takie-miejsc-wki-kocham-swoj-prac-lawetalove-laweciarz-pomocdrogowa-lubuskie" class="gallery-img">
+                    </div>
+                    <div class="col-md-3 col-6 gallery-item">
+                        <img src="https://i.ibb.co/0VzVwyT3/Nocne-wyjazdy-TAK-takie-lubimy-najbardziej-Sapsan-tw-j-zaufany-partner-na-drodze.jpg" alt="Nocne-wyjazdy-TAK-takie-lubimy-najbardziej-Sapsan-tw-j-zaufany-partner-na-drodze" class="gallery-img">
+                    </div>
+                    <div class="col-md-3 col-6 gallery-item">
+                        <img src="https://i.ibb.co/bjr50dx3/Z-apa-e-gum-Zabrak-o-paliwa-Auto-odm-wi-o-pos-usze-stwa-Dzwo-do-Sapsan-Pomoc-Drogowa.jpg" alt="Z-apa-e-gum-Zabrak-o-paliwa-Auto-odm-wi-o-pos-usze-stwa-Dzwo-do-Sapsan-Pomoc-Drogowa" class="gallery-img">
+                    </div>
+                    <div class="col-md-3 col-6 gallery-item">
+                        <img src="https://i.ibb.co/LdLZZ6XQ/Pomoc-Drogowa-Sapsan-Zielona-G-ra-i-okolice-Szybko-reagujemy-bezpiecznie-holujemy-Telef.jpg" alt="Pomoc-Drogowa-Sapsan-Zielona-G-ra-i-okolice-Szybko-reagujemy-bezpiecznie-holujemy-Telef" class="gallery-img">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="py-5 bg-light-custom">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-6">
+                        <h2 class="section-title">O naszej firmie</h2>
+                        <p>Sapsan Pomoc Drogowa to nowa, ale solidna i godna zaufania firma z Zielonej Góry. Mimo że dopiero startujemy, posiadamy nowoczesny sprzęt i duże doświadczenie w branży.</p>
+                        <p>Specjalizujemy się w holowaniu pojazdów do 1.5 ton oraz kompleksowej pomocy drogowej. Nasza flota to nowoczesne, w pełni wyposażone lawety, które pozwalają na bezpieczny transport każdego typu pojazdu.</p>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle-fill text-primary-custom me-2"></i> Transport do 1.5 ton</li>
+                            <li><i class="bi bi-check-circle-fill text-primary-custom me-2"></i> Nowoczesny sprzęt</li>
+                            <li><i class="bi bi-check-circle-fill text-primary-custom me-2"></i> Całodobowa pomoc drogowa</li>
+                            <li><i class="bi bi-check-circle-fill text-primary-custom me-2"></i> Atrakcyjne ceny</li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-6">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="py-5">
+            <div class="container">
+                <div class="text-center mb-5 center-title">
+                    <h2 class="section-title d-inline-block">Kontakt</h2>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="contact-info mb-4">
+                            <h4 class="mb-4">Dane kontaktowe</h4>
+                            <p class="d-flex align-items-center">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                Wiejska 3/21, 65-609 Zielona Góra
+                            </p>
+                            <p class="d-flex align-items-center">
+                                <i class="bi bi-telephone-fill"></i>
+                                <a href="tel:+48794784854" class="text-dark text-decoration-none">+48 794 784 854</a>
+                            </p>
+                            <p class="d-flex align-items-center">
+                                <i class="bi bi-envelope-fill"></i>
+                                <a href="mailto:Sapsanpomocdrogowa@gmail.com" class="text-dark text-decoration-none">Sapsanpomocdrogowa@gmail.com</a>
+                            </p>
+                            <p class="d-flex align-items-center">
+                                <i class="bi bi-clock-fill"></i>
+                                Całodobowa pomoc drogowa
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                    </div>
+                </div>
+                <div id="map-container">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="bottom-contact">
+        <div class="container">
+            <div class="contact-grid">
+                <a href="tel:+48794784854" class="contact-button" style="background-color: var(--primary-color); color: var(--dark-color);">
+                    <i class="bi bi-telephone-fill"></i> Zadzwoń teraz +48 794 784 854
+                </a>
+                <a href="https://wa.me/48794784854?text=Dzień+dobry!+Potrzebuję+pomocy+drogowej.+Proszę+o+kontakt." class="contact-button" target="_blank" style="background-color: #25D366; color: white;">
+                    <i class="bi bi-whatsapp"></i> WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">© 2025 Sapsan Pomoc Drogowa. Wszystkie prawa zastrzeżone.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="https://www.instagram.com/sapsan_pomoc_drogowa" class="text-white me-3 fs-5" target="_blank"><i class="bi bi-instagram"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61566486703013" class="text-white me-3 fs-5" target="_blank"><i class="bi bi-facebook"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const emergencyButton = document.querySelector('.emergency-button');
+        setInterval(() => {
+            emergencyButton.classList.toggle('btn-warning');
+        }, 1000);
+        
+        function initMap() {
+            function dmsToDecimal(degrees, minutes, seconds, direction) {
+                let decimal = degrees + minutes/60 + seconds/3600;
+                if (direction === 'S' || direction === 'W') {
+                    decimal = -decimal;
+                }
+                return decimal;
+            }
+            const lat = dmsToDecimal(51, 56, 27.3, 'N');
+            const lng = dmsToDecimal(15, 29, 29.2, 'E');
+            
+            const map = L.map('map-container').setView([lat, lng], 15);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            const customIcon = L.divIcon({
+                className: 'custom-marker',
+                html: '<i class="bi bi-geo-alt-fill" style="color: #333; font-size: 14px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);"></i>',
+                iconSize: [30, 30],
+                iconAnchor: [15, 30],
+                popupAnchor: [0, -30]
+            });
+            
+            const marker = L.marker([lat, lng], {icon: customIcon}).addTo(map);
+            
+            marker.bindPopup("<b>Sapsan Autoserwis/Pomoc Drogowa</b><br>Profesjonalna pomoc drogowa").openPopup();
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+        });
+    </script>
+</body>
+</html>
